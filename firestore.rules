@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // TROQUE o e-mail abaixo pelo e-mail da conta do DONO, mantendo as aspas.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'patrickmaischberger@gmail.com';
+    }
+    function signed() { return request.auth != null; }
+
+    // Lista de funcionários e configurações: todo mundo logado lê, só o dono altera.
+    match /employees/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+    match /config/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    // Pedido de liberação do celular do funcionário.
+    match /claims/{uid} {
+      allow read: if isAdmin() || (signed() && request.auth.uid == uid);
+      allow create: if signed() && request.auth.uid == uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.enrollOk == false;
+      allow update: if isAdmin()
+                    || (signed() && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrollOk'])
+                        && request.resource.data.enrollOk == false);
+      allow delete: if isAdmin();
+    }
+
+    // Registros de ponto.
+    // O funcionário só cria registro no próprio nome, no celular liberado,
+    // e com o horário do servidor (não dá para inventar horário).
+    match /punches/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (
+        signed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ts == request.time
+        && exists(/databases/$(database)/documents/employees/$(request.resource.data.emp))
+        && get(/databases/$(database)/documents/employees/$(request.resource.data.emp)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/employees/$(request.resource.data.emp)).data.active != false
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Faltas, atestados e abonos: só o dono.
+    match /absences/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

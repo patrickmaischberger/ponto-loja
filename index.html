@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ponto">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Ponto</title>
+</head>
+<body>
+
+<div id="toast" hidden role="status"></div>
+
+<!-- Carregando -->
+<section id="screenLoading" class="screen center"><div class="spin"></div><p id="loadingTxt">Carregando…</p></section>
+
+<!-- Falta preencher o config.js -->
+<section id="screenSetup" class="screen center" hidden>
+  <div class="card">
+    <h1>Falta um passo</h1>
+    <p>O arquivo <b>config.js</b> ainda não foi preenchido com os dados do Firebase. Siga o passo a passo do arquivo <b>LEIA-ME.txt</b> e publique o aplicativo de novo.</p>
+  </div>
+</section>
+
+<!-- Mensagem de erro -->
+<section id="screenError" class="screen center" hidden>
+  <div class="card">
+    <h1>Algo deu errado</h1>
+    <p id="errTxt"></p>
+    <button class="btn" id="errRetry">Tentar de novo</button>
+  </div>
+</section>
+
+<!-- Funcionário: escolher o nome (1ª vez) -->
+<section id="screenPick" class="screen" hidden>
+  <header class="top"><h1>Ponto</h1></header>
+  <div class="card">
+    <h2>Quem é você?</h2>
+    <p class="hint">Toque no seu nome. O dono vai conferir e liberar o seu celular.</p>
+    <div id="pickList" class="list"></div>
+    <p class="hint" id="pickEmpty" hidden>Nenhum nome disponível. Peça ao dono para cadastrar você.</p>
+  </div>
+  <p class="foot"><a href="#" id="goAdmin1">Sou o dono</a></p>
+</section>
+
+<!-- Funcionário: esperando aprovação -->
+<section id="screenWait" class="screen" hidden>
+  <header class="top"><h1>Ponto</h1></header>
+  <div class="card">
+    <h2>Aguardando liberação</h2>
+    <p id="waitTxt">Avise o dono que você pediu a liberação. Quando ele aprovar, toque em "Atualizar".</p>
+    <button class="btn" id="waitRefresh">Atualizar</button>
+  </div>
+  <p class="foot"><a href="#" id="goAdmin2">Sou o dono</a></p>
+</section>
+
+<!-- Funcionário: cadastrar o rosto -->
+<section id="screenEnroll" class="screen" hidden>
+  <header class="top"><h1>Cadastrar rosto</h1></header>
+  <div class="card">
+    <p>Seu rosto vai servir como senha para bater o ponto.</p>
+    <ul class="steps">
+      <li>Toque no botão e <b>permita a câmera</b> quando o celular perguntar.</li>
+      <li>Olhe para a câmera, com boa luz, sem óculos escuros nem boné.</li>
+      <li>Fique parado até chegar em 5 de 5.</li>
+    </ul>
+    <p class="hint">Nenhuma foto é guardada. O que fica é só um código numérico do seu rosto, <b>somente neste celular</b>. Ele não vai para a internet.</p>
+    <button class="btn big" id="enrollBtn">Cadastrar meu rosto</button>
+  </div>
+</section>
+
+<!-- Funcionário: tela principal -->
+<section id="screenHome" class="screen" hidden>
+  <header class="top"><h1 id="hello">Ponto</h1></header>
+  <div class="card">
+    <div class="clock"><div id="clock">--:--:--</div><div id="date"></div></div>
+    <button class="btn big" id="punchBtn">Bater ponto</button>
+    <p class="hint center-t" id="punchMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Seus registros de hoje</h2>
+    <ul class="plist" id="todayList"></ul>
+    <p class="hint" id="todayEmpty">Nenhum registro hoje.</p>
+    <div class="sum"><span>Trabalhado hoje</span><span id="worked">0h00</span></div>
+  </div>
+  <p class="foot"><a href="#" id="goAdmin3">Sou o dono</a></p>
+</section>
+
+<!-- Dono: entrar -->
+<section id="screenLogin" class="screen" hidden>
+  <header class="top"><h1>Entrar como dono</h1></header>
+  <div class="card">
+    <form id="loginForm">
+      <label class="l" for="lgMail">E-mail</label>
+      <input type="email" id="lgMail" autocomplete="username" required>
+      <label class="l" for="lgPass" style="margin-top:10px">Senha</label>
+      <input type="password" id="lgPass" autocomplete="current-password" required>
+      <button class="btn big" type="submit" style="margin-top:14px">Entrar</button>
+    </form>
+    <p class="hint">Use o e-mail e a senha que você criou no Firebase.</p>
+    <button class="btn sec" id="loginBack" style="margin-top:8px;width:100%">Voltar</button>
+  </div>
+</section>
+
+<!-- Dono: painel -->
+<section id="screenAdmin" class="screen wide" hidden>
+  <header class="top"><h1>Painel do dono</h1><button class="btn sec small" id="logout">Sair</button></header>
+  <div id="adminBody">
+    <div id="tabTeam"></div>
+    <div id="tabMonth" hidden></div>
+    <div id="tabDays" hidden></div>
+    <div id="tabStore" hidden></div>
+  </div>
+  <nav class="nav"><div>
+    <button data-tab="Team" aria-selected="true"><span>👥</span>Equipe</button>
+    <button data-tab="Month" aria-selected="false"><span>📊</span>Mês</button>
+    <button data-tab="Days" aria-selected="false"><span>📅</span>Dia a dia</button>
+    <button data-tab="Store" aria-selected="false"><span>📍</span>Loja</button>
+  </div></nav>
+</section>
+
+<!-- Câmera -->
+<div id="cam" class="cam" hidden>
+  <video id="camVideo" playsinline muted></video>
+  <div class="camBar"><p id="camStatus">Abrindo a câmera…</p><button class="btn sec" id="camCancel">Cancelar</button></div>
+</div>
+
+<script src="face-api.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

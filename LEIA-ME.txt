@@ -1,0 +1,103 @@
+APLICATIVO DE PONTO - PASSO A PASSO (feito para quem está começando)
+=====================================================================
+
+O que é: um aplicativo de ponto que os funcionários instalam no celular pelo link.
+- O funcionário bate o ponto com o ROSTO (o rosto é lido no próprio celular).
+- Só funciona a poucos metros da loja (GPS).
+- Você, como dono, vê tudo no "Painel do dono": horas, horas extras, faltas, atestados, atrasos e planilha.
+
+Faça tudo isto UMA vez, num COMPUTADOR, com calma. Leva uns 30 minutos.
+Tenha à mão uma conta Google (gmail).
+
+---------------------------------------------------------------------
+PARTE 1 - CRIAR O "COFRE" DOS DADOS (Firebase, grátis)
+---------------------------------------------------------------------
+1. Abra no Chrome: https://console.firebase.google.com  e entre com a conta Google.
+2. Clique em "Criar um projeto". Nome: ponto-loja. Clique em Continuar.
+   Desligue o Google Analytics (não precisa). Clique em "Criar projeto". Espere e clique em Continuar.
+
+3. No menu da esquerda: "Criação" > "Authentication" > "Vamos começar".
+   Na aba "Sign-in method" (Método de login), ative DOIS:
+   a) "Anônimo"  -> ative e salve.
+   b) "E-mail/senha" -> ative SÓ a primeira chave (a de e-mail/senha, não a de "link") e salve.
+
+4. Ainda em Authentication, aba "Usuários" > "Adicionar usuário":
+   escreva o SEU e-mail e uma senha forte. ANOTE os dois. Este é o login do dono.
+
+5. (Passo removido: NÃO desligue a criação de contas, senão o login dos funcionários deixa de funcionar.
+   Quem protege os dados são as regras do passo 7.)
+
+6. Menu da esquerda: "Criação" > "Firestore Database" > "Criar banco de dados".
+   Local: southamerica-east1 (São Paulo). Modo: "Produção". Clique em Criar.
+
+7. No Firestore, aba "Regras":
+   - Apague tudo que estiver lá.
+   - Abra o arquivo firestore.rules (desta pasta) e copie TODO o conteúdo para lá.
+   - Troque  SEU_EMAIL_AQUI  pelo seu e-mail (o mesmo do passo 4), mantendo as aspas.
+   - Clique em "Publicar".
+
+8. Clique na engrenagem (canto superior esquerdo) > "Configurações do projeto".
+   Role até "Seus aplicativos" e clique no ícone  </>  (Web).
+   Apelido: ponto. NÃO marque "Firebase Hosting". Clique em "Registrar app".
+   Vai aparecer um bloco de código com "firebaseConfig". Copie os valores.
+
+9. Abra o arquivo config.js (desta pasta) com o Bloco de Notas.
+   Troque cada COLE_AQUI pelo valor correspondente (apiKey, authDomain, projectId, storageBucket,
+   messagingSenderId, appId), mantendo as aspas.
+   Em adminEmail escreva o seu e-mail. Salve o arquivo.
+
+---------------------------------------------------------------------
+PARTE 2 - COLOCAR NO AR (Netlify, grátis)
+---------------------------------------------------------------------
+O aplicativo precisa estar num endereço seguro (https) para a câmera e o GPS funcionarem.
+
+1. Abra: https://app.netlify.com/drop  e crie uma conta grátis (pode entrar com o Google).
+2. Arraste a PASTA INTEIRA do aplicativo (a que tem o index.html) para a área do site.
+3. Em instantes aparece um endereço, algo como  https://nome-esquisito.netlify.app
+   Você pode trocar o nome em "Site configuration" > "Change site name".
+4. VOLTE ao Firebase: Authentication > Configurações > "Domínios autorizados" > "Adicionar domínio".
+   Cole o endereço SEM o https:// (ex.: nome-esquisito.netlify.app). Salve.
+   (Sem isso o aplicativo mostra erro de "domínio não autorizado".)
+
+---------------------------------------------------------------------
+PARTE 3 - SEU PRIMEIRO ACESSO (dono)
+---------------------------------------------------------------------
+1. No SEU celular, abra o endereço do site.
+2. Toque em "Sou o dono" (no rodapé). Entre com o e-mail e a senha do passo 4.
+3. Aba "Loja": vá até a loja, toque em "Usar minha localização agora", permita a localização,
+   deixe 100 metros e toque em Salvar. (Sem isso ninguém consegue bater o ponto.)
+4. Aba "Equipe": cadastre cada funcionário (nome, horas por dia, horário de entrada).
+
+---------------------------------------------------------------------
+PARTE 4 - OS FUNCIONÁRIOS
+---------------------------------------------------------------------
+1. Mande o endereço do site para cada funcionário.
+2. No celular dele:
+   - ANDROID (Chrome): abrir o link > menu (3 pontinhos) > "Instalar aplicativo" ou "Adicionar à tela inicial".
+   - IPHONE (Safari): abrir o link > botão Compartilhar > "Adicionar à Tela de Início".
+3. Abrir o ícone "Ponto" e tocar no próprio nome.
+4. VOCÊ aprova o pedido: Painel do dono > aba Equipe > "Pedidos de liberação" > Aprovar.
+   (Confirme pessoalmente que é aquela pessoa antes de aprovar.)
+5. O funcionário toca em "Atualizar", cadastra o rosto (5 leituras, olhando para a câmera) e pronto.
+6. Todo dia: abrir o aplicativo > "Bater ponto" > o celular confere o local e o rosto.
+
+---------------------------------------------------------------------
+SE O FUNCIONÁRIO TROCAR DE CELULAR / APAGAR OS DADOS
+---------------------------------------------------------------------
+- Painel do dono > Equipe > no nome dele, "Desvincular celular".
+- Ele abre o aplicativo no celular novo e repete o passo 3 e 4 da Parte 4.
+- Para só refazer o rosto: "Liberar novo rosto".
+
+---------------------------------------------------------------------
+O QUE É GUARDADO E AVISOS IMPORTANTES
+---------------------------------------------------------------------
+- O rosto vira um código numérico guardado SÓ no celular do funcionário. Nenhuma foto é guardada
+  e o código não vai para a internet.
+- Na internet ficam: nome, horário do ponto, e a distância até a loja no momento do ponto.
+- Mesmo sendo só "uma senha", rosto é dado biométrico, que a LGPD trata como sensível.
+  Peça que cada funcionário assine um termo de ciência/consentimento. Vale conversar com seu contador.
+- Limites reais: uma FOTO bem tirada do funcionário pode enganar a leitura do rosto (não há
+  teste de "prova de vida"). O GPS do celular pode ser enganado por aplicativos de localização falsa.
+  O horário do ponto vem do servidor, então não dá para mudar a hora do celular para enganar.
+- Corrija registros errados em: Painel do dono > Dia a dia.
+- Plano grátis do Firebase: dá e sobra para uma loja pequena.
